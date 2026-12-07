@@ -50,6 +50,8 @@ review-summarizer examples/product_reviews.csv --format markdown --output summar
 review-summarizer examples/product_reviews.csv --format json
 ```
 
+Use `--min-rating` and/or `--max-rating` to summarize an inclusive rating band, for example `review-summarizer examples/product_reviews.csv --min-rating 1 --max-rating 2`. With a bound set, missing, invalid and non-finite ratings are excluded. Both the offline summary and optional model receive only matching reviews; an empty band produces a zero-review summary without a model call. Omitting both flags preserves the unfiltered behavior.
+
 ## Running tests
 
 ```bash

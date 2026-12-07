@@ -3,6 +3,7 @@
 import argparse
 from dataclasses import asdict
 import json
+import math
 from pathlib import Path
 import sys
 
@@ -62,12 +63,21 @@ def format_markdown(summary: ReviewSummary) -> str:
     return "\n".join(lines)
 
 
+def _finite_rating(value: str) -> float:
+    rating = float(value)
+    if not math.isfinite(rating):
+        raise argparse.ArgumentTypeError("rating bound must be finite")
+    return rating
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="review-summarizer",
         description="Summarize product review CSVs using offline heuristics or optional LLM mode.",
     )
     parser.add_argument("csv_file", help="Path to CSV containing product reviews.")
+    parser.add_argument("--min-rating", type=_finite_rating, help="Include ratings at or above this value.")
+    parser.add_argument("--max-rating", type=_finite_rating, help="Include ratings at or below this value.")
     parser.add_argument("--top", type=int, default=5, help="Number of top praise/complaint terms (default: 5).")
     parser.add_argument("--format", choices=["text", "json", "markdown"], default="text")
     parser.add_argument("--output", "-o", help="Optional output file path.")
@@ -78,6 +88,8 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None, llm_fn=summarize_with_llm) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.min_rating is not None and args.max_rating is not None and args.min_rating > args.max_rating:
+        parser.error("--min-rating must not exceed --max-rating")
 
     try:
         reviews = load_reviews_csv(Path(args.csv_file))
@@ -85,8 +97,13 @@ def main(argv: list[str] | None = None, llm_fn=summarize_with_llm) -> int:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
 
+    if args.min_rating is not None or args.max_rating is not None:
+        reviews = [review for review in reviews if review.rating is not None and math.isfinite(review.rating)
+                   and (args.min_rating is None or review.rating >= args.min_rating)
+                   and (args.max_rating is None or review.rating <= args.max_rating)]
+
     summary = summarize_reviews(reviews, top_n=max(1, args.top))
-    if args.llm:
+    if args.llm and reviews:
         try:
             summary.llm_summary = llm_fn(reviews, Path.cwd())
         except RuntimeError as exc:
