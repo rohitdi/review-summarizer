@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "review-summarizer"
+version = "0.1.0"
+description = "Summarize product reviews from CSV into top praises, complaints, sentiment split, and sample quotes."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+review-summarizer = "review_summarizer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

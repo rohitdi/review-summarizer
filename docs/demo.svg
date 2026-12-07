@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" viewBox="0 0 760 300" role="img" aria-label="review-summarizer terminal preview">
+  <rect width="760" height="300" rx="12" fill="#0f172a"/>
+  <rect width="760" height="40" rx="12" fill="#1e293b"/>
+  <rect y="28" width="760" height="12" fill="#1e293b"/>
+  <circle cx="24" cy="20" r="6" fill="#ef4444"/>
+  <circle cx="44" cy="20" r="6" fill="#f59e0b"/>
+  <circle cx="64" cy="20" r="6" fill="#22c55e"/>
+  <text x="88" y="25" fill="#e2e8f0" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600">review-summarizer</text>
+  <text x="736" y="25" text-anchor="end" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="12">Python</text>
+  <text x="24" y="84" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5">$ review-summarizer examples/product_reviews.csv --top 3</text>
+  <text x="24" y="110" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5">Review Summary (12 reviews)</text>
+  <text x="24" y="136" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5">Sentiment: Positive 6 (50.0%) | Neutral 1 (8.3%) | Negative 5 (41.7%)</text>
+  <text x="24" y="162" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5">Top Praises:    battery life (3), build quality, fast charging</text>
+  <text x="24" y="188" fill="#fca5a5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5">Top Complaints: lid (4), customer support (2), noisy motor</text>
+  <text x="24" y="214" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5">&gt; Praise:    &quot;Great battery life and fast charging.&quot;</text>
+  <text x="24" y="240" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5">&gt; Complaint: &quot;Stopped working after two weeks, leaking lid.&quot;</text>
+</svg>
