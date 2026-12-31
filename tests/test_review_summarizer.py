@@ -44,6 +44,23 @@ def test_cli_json_and_markdown_output(tmp_path: Path, capsys):
     assert "# Review Summary (12 reviews)" in md_path.read_text(encoding="utf-8")
 
 
+def test_ignore_words_are_left_out_of_top_terms_only(capsys):
+    sample = Path(__file__).resolve().parent.parent / "examples" / "product_reviews.csv"
+    assert main([str(sample), "--format", "json", "--top", "100"]) == 0
+    before = json.loads(capsys.readouterr().out)
+    assert "battery" in dict(before["top_praises"])
+    assert "lid" in dict(before["top_complaints"])
+
+    args = [str(sample), "--format", "json", "--top", "100", "--ignore-words", "Battery", "lid"]
+    assert main(args) == 0
+    after = json.loads(capsys.readouterr().out)
+    words = {w for term, _ in after["top_praises"] + after["top_complaints"] for w in term.split()}
+    assert words
+    assert words.isdisjoint({"battery", "lid"})
+    assert after["sentiment_split"] == before["sentiment_split"]
+    assert after["praise_quotes"] == before["praise_quotes"]
+
+
 def test_llm_mode_mocked_and_fallback(tmp_path: Path, monkeypatch, capsys):
     monkeypatch.setenv("GEMINI_API_KEY", "secret-key")
     reviews = load_reviews_csv(Path(__file__).resolve().parent.parent / "examples" / "product_reviews.csv")

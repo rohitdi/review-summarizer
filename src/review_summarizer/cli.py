@@ -118,6 +118,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("csv_file", help="Path to CSV containing product reviews.")
     parser.add_argument("--top", type=int, default=5, help="Number of top praise/complaint terms (default: 5).")
+    parser.add_argument(
+        "--ignore-words",
+        nargs="+",
+        action="extend",
+        default=[],
+        metavar="WORD",
+        help="Extra words to leave out of the top praise/complaint terms.",
+    )
     parser.add_argument("--format", choices=["text", "json", "markdown", "html"], default="text")
     parser.add_argument("--output", "-o", help="Optional output file path.")
     parser.add_argument("--llm", action="store_true", help="Enable optional LLM executive summary via .env.")
@@ -134,7 +142,7 @@ def main(argv: list[str] | None = None, llm_fn=summarize_with_llm) -> int:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
 
-    summary = summarize_reviews(reviews, top_n=max(1, args.top))
+    summary = summarize_reviews(reviews, top_n=max(1, args.top), ignore_words=args.ignore_words)
     if args.llm:
         try:
             summary.llm_summary = llm_fn(reviews, Path.cwd())

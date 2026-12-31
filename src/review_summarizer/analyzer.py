@@ -1,6 +1,7 @@
 """Non-LLM sentiment classification and review phrase extraction."""
 
 from collections import Counter
+from collections.abc import Collection
 import csv
 from dataclasses import dataclass
 from pathlib import Path
@@ -102,10 +103,11 @@ def classify_sentiment(text: str, rating: float | None = None) -> str:
     return "neutral"
 
 
-def _extract_phrases(texts: list[str], top_n: int) -> list[tuple[str, int]]:
+def _extract_phrases(texts: list[str], top_n: int, ignore_words: Collection[str] = ()) -> list[tuple[str, int]]:
+    stopwords = _STOPWORDS.union(word.lower() for word in ignore_words)
     counts: Counter[str] = Counter()
     for t in texts:
-        tokens = [w for w in _WORD_RE.findall(t.lower()) if w not in _STOPWORDS]
+        tokens = [w for w in _WORD_RE.findall(t.lower()) if w not in stopwords]
         seen_in_review: set[str] = set()
         for i in range(len(tokens) - 1):
             bigram = f"{tokens[i]} {tokens[i + 1]}"
@@ -117,8 +119,11 @@ def _extract_phrases(texts: list[str], top_n: int) -> list[tuple[str, int]]:
     return counts.most_common(top_n)
 
 
-def summarize_reviews(reviews: list[Review], top_n: int = 5) -> ReviewSummary:
-    """Aggregate sentiment split, top praises/complaints, and sample quotes."""
+def summarize_reviews(reviews: list[Review], top_n: int = 5, ignore_words: Collection[str] = ()) -> ReviewSummary:
+    """Aggregate sentiment split, top praises/complaints, and sample quotes.
+
+    `ignore_words` are left out of the top terms; they do not affect sentiment.
+    """
     total = len(reviews)
     pos = [r for r in reviews if r.sentiment == "positive"]
     neg = [r for r in reviews if r.sentiment == "negative"]
@@ -136,8 +141,8 @@ def summarize_reviews(reviews: list[Review], top_n: int = 5) -> ReviewSummary:
     return ReviewSummary(
         total=total,
         sentiment_split=split,
-        top_praises=_extract_phrases([r.text for r in pos], top_n),
-        top_complaints=_extract_phrases([r.text for r in neg], top_n),
+        top_praises=_extract_phrases([r.text for r in pos], top_n, ignore_words),
+        top_complaints=_extract_phrases([r.text for r in neg], top_n, ignore_words),
         praise_quotes=[r.text for r in pos[:3]],
         complaint_quotes=[r.text for r in neg[:3]],
     )

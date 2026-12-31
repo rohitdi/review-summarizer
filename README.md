@@ -51,6 +51,12 @@ review-summarizer examples/product_reviews.csv --format html --output summary.ht
 review-summarizer examples/product_reviews.csv --format json
 ```
 
+Leave words such as a brand name out of the top praises and complaints:
+
+```bash
+review-summarizer examples/product_reviews.csv --ignore-words battery lid
+```
+
 Open `summary.html` directly in a browser. The report includes its styles and
 needs no scripts or internet connection. It contains sample review quotes;
 check them before sharing the file.
@@ -68,7 +74,6 @@ Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and 
 ### Good first issues
 
 1. Add a `--min-rating` / `--max-rating` filter flag to inspect specific rating bands.
-2. Add an `--ignore-words` flag or custom stopwords file option.
 
 ## Roadmap
 
